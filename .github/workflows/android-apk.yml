@@ -20,7 +20,10 @@ jobs:
           java-version: '17'
 
       - name: Préparer Android
-        uses: android-actions/setup-android@v3
+  uses: android-actions/setup-android@v3
+  with:
+    packages: ''
+    accept-android-sdk-licenses: true
 
       - name: Installer Gradle
         uses: gradle/actions/setup-gradle@v4
