@@ -4,11 +4,13 @@ name: Construire NAMAKO IA APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Télécharger le projet
         uses: actions/checkout@v4
@@ -20,10 +22,10 @@ jobs:
           java-version: '17'
 
       - name: Préparer Android
-  uses: android-actions/setup-android@v3
-  with:
-    packages: ''
-    accept-android-sdk-licenses: true
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
 
       - name: Installer Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -32,9 +34,17 @@ jobs:
 
       - name: Extraire le projet
         run: |
-          mkdir source
-          unzip -q *.zip -d source
+          mkdir -p source
+          unzip -q NAMAKO-IA-Beta-0.1-Android-source-build.zip -d source
+
           PROJECT_DIR=$(find source -name settings.gradle.kts -printf '%h\n' | head -n 1)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERREUR : fichier settings.gradle.kts introuvable"
+            unzip -l NAMAKO-IA-Beta-0.1-Android-source-build.zip
+            exit 1
+          fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Compiler l'application
@@ -46,4 +56,4 @@ jobs:
         with:
           name: NAMAKO-IA-Beta-0.1
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
-          
+          if-no-files-found: error
